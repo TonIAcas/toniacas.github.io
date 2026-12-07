@@ -92,6 +92,9 @@ section h2{font-family:var(--read);font-size:clamp(28px,3.4vw,38px);line-height:
 .cat{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 -8px}
 .meta{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin:0}
 .meta b{color:var(--ink2);font-weight:600}
+.thead{display:flex;align-items:center;gap:14px}
+.thead .cat{margin:0 0 2px}
+.tlogo{width:52px;height:52px;border-radius:13px;background:#2949c6;display:grid;place-items:center;flex:none;box-shadow:0 2px 6px rgba(41,73,198,.25)}
 .tool.idea{background:var(--accent-soft);border-color:var(--accent-line);box-shadow:none}
 .tool.idea h3{font-family:var(--read)}
 
@@ -184,8 +187,13 @@ footer a{color:var(--ink2)}
             <div class="hlbar"></div>
             <div class="row"><i style="flex:.7"></i><span class="chip">M2, p. 14</span></div>
           </div>
-          <p class="cat">Estudiar</p>
-          <h3 id="t-estudia">EstudIA <span class="tag">Disponible</span></h3>
+          <div class="thead">
+            <span class="tlogo" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 34 34"><text x="16" y="25" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="23" font-weight="700" fill="#fff">E</text><rect x="22" y="8" width="4.5" height="4.5" rx="1.2" fill="#fbe7a1"/></svg></span>
+            <div>
+              <p class="cat">Estudiar</p>
+              <h3 id="t-estudia">EstudIA <span class="tag">Disponible</span></h3>
+            </div>
+          </div>
           <p>Convierte tus apuntes y manuales en todo lo que necesitas para preparar un examen.</p>
           <ul>
             <li>Apuntes, esquemas y diapositivas de cada tema</li>
