@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sin MovIAs · Herramientas con IA para estudiantes</title>
+<meta name="description" content="Herramientas sencillas con IA para estudiantes: para estudiar, escribir y organizarte, sin necesidad de saber usar la IA.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232949c6'/%3E%3Ctext x='15' y='24' text-anchor='middle' font-family='Georgia,serif' font-size='21' font-weight='700' fill='%23fff'%3ES%3C/text%3E%3Crect x='21' y='6' width='5' height='5' rx='1.3' fill='%23fbe7a1'/%3E%3C/svg%3E">
+<style>
+/* Colores y letras: los mismos que EstudIA para que todo parezca un mismo proyecto */
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --surface2:#f8f9fb;
+  --ink:#12151c; --ink2:#394050; --mute:#5d6577;
+  --line:#e3e6ec; --line2:#d2d7e0;
+  --accent:#2949c6; --accent-ink:#ffffff; --accent-soft:#eef1fc; --accent-line:#c9d3f6;
+  --hl:#fbe7a1; --ok:#15734a; --okbg:#e9f6ef;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --read:Georgia,"Times New Roman",serif;
+  --shadow:0 1px 2px rgba(16,24,40,.05);
+  --radius:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e1117; --surface:#161b24; --surface2:#1b212c;
+    --ink:#e7e9ef; --ink2:#c3c9d5; --mute:#9aa2b3;
+    --line:#262d3a; --line2:#353e4f;
+    --accent:#8fa5ff; --accent-ink:#0b0e15; --accent-soft:#1b2343; --accent-line:#33427a;
+    --hl:#5a4b14; --ok:#61cf98; --okbg:#122a1e;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--ui);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;background:var(--accent);color:var(--accent-ink);padding:10px 14px;border-radius:8px;font-weight:600;z-index:10}
+.skip:focus{top:12px}
+mark{background:var(--hl);color:inherit;padding:0 .18em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+
+/* Cabecera */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.brand .ia{color:var(--accent)}
+.mark{width:34px;height:34px;border-radius:9px;background:#2949c6;display:grid;place-items:center;flex:none}
+nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+nav a{display:block;padding:8px 12px;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:15px;font-weight:500}
+nav a:hover{background:var(--accent-soft);color:var(--accent)}
+@media (max-width:760px){nav li:not(.keep){display:none}}
+
+/* Portada */
+.hero{padding-top:64px;padding-bottom:48px}
+.hero .slogan{font-family:var(--read);font-style:italic;font-size:clamp(17px,1.8vw,20px);color:var(--accent);margin:0 0 14px;max-width:none}
+.hero h1{font-family:var(--read);font-size:clamp(34px,5.4vw,56px);line-height:1.1;letter-spacing:-.02em;margin:0 0 18px;max-width:17ch;font-weight:700}
+.hero p{font-size:clamp(18px,2vw,21px);color:var(--ink2);max-width:46ch;margin:0 0 28px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:10px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid var(--line2);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn[aria-disabled=true]{background:var(--surface2);border:1px dashed var(--line2);color:var(--mute);box-shadow:none;cursor:default;filter:none}
+.btn svg{flex:none}
+
+/* Tres ideas bajo la portada */
+.values{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.values li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.values .ico{flex:none;width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.values b{display:block;font-size:16px}
+.values span{color:var(--ink2);font-size:15px;line-height:1.45}
+
+/* Secciones */
+section{padding:56px 0;scroll-margin-top:64px}
+section h2{font-family:var(--read);font-size:clamp(28px,3.4vw,38px);line-height:1.15;letter-spacing:-.015em;margin:0 0 10px}
+.lead{color:var(--ink2);margin:0 0 30px;max-width:60ch}
+
+/* Herramientas */
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px;align-items:start}
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+.tool.soon{background:transparent;border-style:dashed;box-shadow:none}
+.tool h3{margin:0;font-size:23px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--okbg);color:var(--ok)}
+.tag.later{background:var(--accent-soft);color:var(--accent)}
+.tool p{margin:0;color:var(--ink2)}
+.tool ul{margin:0;padding-left:1.2em;color:var(--ink2)}
+.tool li{margin:3px 0}
+.tool .acts{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:6px}
+.tool .code{font-size:15px;font-weight:600}
+.cat{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 -8px}
+.meta{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin:0}
+.meta b{color:var(--ink2);font-weight:600}
+.tool.idea{background:var(--accent-soft);border-color:var(--accent-line);box-shadow:none}
+.tool.idea h3{font-family:var(--read)}
+
+/* Dibujo de una hoja de apuntes (decorativo) */
+.sheet{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;gap:9px}
+.sheet i{display:block;height:9px;border-radius:5px;background:var(--line2)}
+.sheet .t{height:14px;width:55%;background:var(--accent)}
+.sheet .row{display:flex;align-items:center;gap:8px}
+.sheet .row i{flex:1}
+.sheet .hlbar{height:16px;width:42%;background:var(--hl);border-radius:4px}
+.chip{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:1px 6px;white-space:nowrap}
+
+/* Cómo empezar */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;counter-reset:s}
+.steps li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;counter-increment:s;box-shadow:var(--shadow)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line);font-weight:700;margin-bottom:12px}
+.steps h3{margin:0 0 6px;font-size:19px}
+.steps p{margin:0;color:var(--ink2)}
+
+/* Preguntas */
+.faq{display:grid;gap:10px;max-width:780px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 20px}
+summary{cursor:pointer;font-weight:600;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:24px;line-height:1;color:var(--accent);flex:none}
+details[open] summary::after{content:"−"}
+details p{margin:0 0 16px;color:var(--ink2)}
+
+/* Sobre mí y contacto */
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:30px;box-shadow:var(--shadow)}
+.panel h2{font-size:clamp(26px,3vw,32px)}
+.panel p{color:var(--ink2);margin:0 0 14px}
+.sign{font-family:var(--read);font-style:italic;color:var(--ink)}
+
+footer{border-top:1px solid var(--line);padding:30px 0 40px;color:var(--mute);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer p{margin:0}
+footer a{color:var(--ink2)}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#" aria-label="Sin MovIAs, inicio">
+      <span class="mark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 34 34"><text x="15.5" y="25" text-anchor="middle" font-family="Georgia,serif" font-size="23" font-weight="700" fill="#fff">S</text><rect x="22" y="7" width="5" height="5" rx="1.3" fill="#fbe7a1"/></svg></span>
+      <span>Sin Mov<span class="ia">IA</span>s</span>
+    </a>
+    <nav aria-label="Secciones">
+      <ul>
+        <li class="keep"><a href="#herramientas">Herramientas</a></li>
+        <li><a href="#empezar">Cómo funciona</a></li>
+        <li><a href="#preguntas">Preguntas</a></li>
+        <li><a href="#sobre-mi">Sobre mí</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido">
+  <div class="wrap hero">
+    <p class="slogan">«No hagas con prompts lo que puedas hacer hoy»</p>
+    <h1>La IA para estudiantes, <mark>sin movidas</mark>.</h1>
+    <p>Herramientas sencillas que usan inteligencia artificial para echarte una mano en la uni: estudiar, escribir, organizarte… No hace falta saber usar la IA ni escribirle instrucciones raras. Eliges lo que necesitas y listo.</p>
+    <div class="ctas">
+      <a class="btn pri" href="#herramientas">Ver las herramientas</a>
+      <a class="btn" href="#empezar">Cómo funciona</a>
+    </div>
+    <ul class="values">
+      <li><span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11.5 11.5 14 16 9.5"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span><div><b>Sin saber de IA</b><span>Todo con botones. La herramienta ya sabe qué pedirle a la IA.</span></div></li>
+      <li><span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><div><b>Hechas por alguien que estudia</b><span>Para los problemas reales del curso: exámenes, trabajos y entregas.</span></div></li>
+      <li><span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><div><b>Lo tuyo es tuyo</b><span>Tus documentos no pasan por mí. Cada ficha explica qué pasa con tus datos.</span></div></li>
+    </ul>
+  </div>
+
+  <section id="herramientas" aria-labelledby="h-herr">
+    <div class="wrap">
+      <h2 id="h-herr">Herramientas</h2>
+      <p class="lead">Cada una resuelve algo concreto. De momento hay pocas, pero iré añadiendo más, y si echas algo en falta, puedes proponerlo.</p>
+      <div class="tools">
+
+        <article class="tool" aria-labelledby="t-estudia">
+          <div class="sheet" aria-hidden="true">
+            <i class="t"></i>
+            <div class="row"><i></i><span class="chip">M1, p. 3</span></div>
+            <i style="width:88%"></i>
+            <div class="hlbar"></div>
+            <div class="row"><i style="flex:.7"></i><span class="chip">M2, p. 14</span></div>
+          </div>
+          <p class="cat">Estudiar</p>
+          <h3 id="t-estudia">EstudIA <span class="tag">Disponible</span></h3>
+          <p>Convierte tus apuntes y manuales en todo lo que necesitas para preparar un examen.</p>
+          <ul>
+            <li>Apuntes, esquemas y diapositivas de cada tema</li>
+            <li>Tests y simulacros, con corrección</li>
+            <li>Todo sale de tus documentos, y te dice de dónde</li>
+          </ul>
+          <p class="meta"><b>Necesitas:</b> una cuenta de Claude. Con la gratuita puedes usarla; para guardar tus asignaturas entre visitas puede hacer falta un plan de pago.</p>
+          <div class="acts">
+            <a class="btn pri" data-enlace="estudia" data-pendiente="Disponible muy pronto" href="#">Abrir EstudIA</a>
+            <a class="code" data-enlace="codigoEstudia" href="#">Ver el código</a>
+          </div>
+        </article>
+
+        <article class="tool soon" aria-labelledby="t-redaccion">
+          <p class="cat">Escribir</p>
+          <h3 id="t-redaccion">Redacción <span class="tag later">Próximamente</span></h3>
+          <p>Para tus trabajos y ensayos: ordenar las ideas, revisar cómo escribes y citar bien. Tú escribes; la herramienta te guía.</p>
+          <div class="acts">
+            <span class="btn" aria-disabled="true">En preparación</span>
+          </div>
+        </article>
+
+        <article class="tool idea" aria-labelledby="t-idea">
+          <h3 id="t-idea">¿Qué te vendría bien?</h3>
+          <p>Si hay algo de la uni que te quita tiempo o te cuesta, cuéntamelo. Las próximas herramientas salen de ahí.</p>
+          <div class="acts">
+            <a class="btn" href="#contacto">Proponer una herramienta</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="empezar" aria-labelledby="h-emp">
+    <div class="wrap">
+      <h2 id="h-emp">Cómo funciona</h2>
+      <p class="lead">Sin instalar nada y sin manuales.</p>
+      <ol class="steps">
+        <li>
+          <h3>Elige una herramienta</h3>
+          <p>Busca la que te sirva para lo que necesitas hoy: estudiar, escribir, organizarte…</p>
+        </li>
+        <li>
+          <h3>Mira qué necesitas</h3>
+          <p>Cada ficha te dice si hace falta alguna cuenta. Por ejemplo, algunas funcionan con <a href="https://claude.ai" target="_blank" rel="noopener">Claude<span class="sr"> (se abre en una pestaña nueva)</span></a>, que tiene versión gratuita.</p>
+        </li>
+        <li>
+          <h3>Ábrela y a lo tuyo</h3>
+          <p>Pulsa «Abrir» y sigue los botones. Si algo no se entiende, es culpa mía: avísame y lo arreglo.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="preguntas" aria-labelledby="h-faq">
+    <div class="wrap">
+      <h2 id="h-faq">Preguntas frecuentes</h2>
+      <p class="lead">Si te queda alguna duda, escríbeme desde el apartado de contacto.</p>
+      <div class="faq">
+        <details>
+          <summary>¿Tengo que saber usar la IA?</summary>
+          <p>No, de eso se trata. Cada herramienta ya sabe qué pedirle a la IA y cómo pedírselo. Tú solo eliges lo que quieres hacer.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto cuesta?</summary>
+          <p>Las herramientas son gratis. Algunas usan la IA de otro servicio, como Claude, a través de tu propia cuenta. En ese caso, en la ficha verás qué necesitas y si la versión gratuita tiene límites.</p>
+        </details>
+        <details>
+          <summary>¿Qué pasa con mis documentos y mis datos?</summary>
+          <p>Depende de la herramienta, y siempre lo explico en su ficha. En las que funcionan con Claude, lo que subes se guarda en tu cuenta y solo lo ves tú. Yo no tengo acceso.</p>
+        </details>
+        <details>
+          <summary>¿Me hacen los trabajos?</summary>
+          <p>No. Están pensadas para ayudarte a estudiar, organizarte y mejorar lo que haces tú. La IA puede equivocarse, así que comprueba siempre lo importante.</p>
+        </details>
+        <details>
+          <summary>¿Funcionan en el móvil?</summary>
+          <p>Sí. Todas están pensadas para usarse cómodamente en el móvil y en la tablet, no solo en el ordenador. Algunas, como EstudIA, se pueden añadir a la pantalla de inicio como si fueran una app.</p>
+        </details>
+        <details>
+          <summary>¿Es algo oficial?</summary>
+          <p>No. Sin MovIAs es un proyecto personal e independiente. No está afiliado a ninguna universidad ni a las empresas cuyas IA usan las herramientas.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Sobre mí y contacto">
+    <div class="wrap duo">
+      <div class="panel" id="sobre-mi">
+        <h2>Sobre mí</h2>
+        <!-- Cambia este texto por el tuyo -->
+        <p>Hola, soy Toñacas. Estudio en la universidad y, como tú, voy siempre con apuntes, exámenes, trabajos y mil entregas a la vez.</p>
+        <p>Empecé a usar la IA para estudiar y me di cuenta de que ayuda muchísimo, pero solo si sabes pedirle bien las cosas.</p>
+        <p>También me di cuenta de que mucha gente no estaba aprovechando al máximo las herramientas de IA. Y lo entiendo, porque a veces es complejo. Por eso decidí echar una mano y crear herramientas que ya saben qué pedirle a la IA.</p>
+        <p>Lo que quiero es ayudar a la gente a usar bien estas herramientas y a sacarles partido de verdad, sin necesidad de saber utilizar la IA.</p>
+        <p class="sign">— Toñacas</p>
+      </div>
+      <div class="panel" id="contacto">
+        <h2>Opiniones y contacto</h2>
+        <p>¿Algo no funciona, se te ocurre una mejora o te vendría bien una herramienta nueva? Cuéntamelo. Lo que me escribís decide qué hago después.</p>
+        <a class="btn pri" data-enlace="opiniones" data-pendiente="Formulario disponible muy pronto" href="#">Dejar mi opinión</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Hecho por Toñacas · Proyecto independiente, no afiliado a ninguna universidad ni empresa de IA. Claude es una marca de Anthropic.</p>
+    <p>Esta web no usa cookies ni recoge datos.<span data-solo="github"> · <a data-enlace="github" href="#">Código en GitHub</a></span></p>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   ENLACES: escribe aquí tus enlaces entre las comillas.
+   Mientras un enlace esté vacío, su botón aparece como
+   «Disponible muy pronto» (o se oculta, en el caso del código).
+   ============================================================ */
+const ENLACES = {
+  estudia: "",        // enlace público de EstudIA en Claude
+  codigoEstudia: "",  // enlace al repositorio de EstudIA en GitHub
+  opiniones: "",      // enlace al formulario (Google Forms, Tally…)
+  github: ""          // enlace a tu perfil de GitHub
+};
+
+document.querySelectorAll("[data-enlace]").forEach(function (a) {
+  var url = (ENLACES[a.dataset.enlace] || "").trim();
+  if (url) {
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.setAttribute("aria-label", a.textContent.trim() + " (se abre en una pestaña nueva)");
+  } else if (a.dataset.pendiente) {
+    a.textContent = a.dataset.pendiente;
+    a.removeAttribute("href");
+    a.setAttribute("aria-disabled", "true");
+  } else {
+    var caja = a.closest("[data-solo]") || a;
+    caja.hidden = true;
+  }
+});
+</script>
+</body>
+</html>
